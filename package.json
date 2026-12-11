@@ -11,8 +11,11 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@scure/bip39": "^1.5.4",
+    "eslint": "^10.16.0",
     "express": "^4.21.2",
+    "firebase": "^13.5.0",
     "lucide-react": "^0.475.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

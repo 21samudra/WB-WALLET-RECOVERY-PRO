@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && isEmailVerified() && (
+        request.auth.token.email == '21samudra@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprint: AndroidTester (synchronized with firebase-blueprint.json)
+    function isValidTester(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'device', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'device', 'status', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$') && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.device is string && data.device.size() <= 120
+        && data.status is string && data.status in ['pending', 'invited']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: TestingConfig (synchronized with firebase-blueprint.json)
+    function isValidTestingConfig(data) {
+      return data.keys().hasAll(['playStoreUrl', 'testingNote', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['playStoreUrl', 'testingNote', 'updatedBy', 'updatedAt'])
+        && data.playStoreUrl is string && data.playStoreUrl.size() <= 500
+        && data.playStoreUrl.matches('^(|https://play\\.google\\.com/.*)$')
+        && data.testingNote is string && data.testingNote.size() <= 300
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // Collection: /testers/{userId} (PII-isolated Android closed testing signups)
+    match /testers/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(userId)
+        && isValidTester(incoming(), userId)
+        && isOwner(userId)
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() && isEmailVerified() && isValidId(userId)
+        && isValidTester(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Admin updates invite status
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          ||
+          // Action: Owner updates device/displayName before terminal 'invited' state
+          (
+            isOwner(userId)
+            && existing().status != 'invited'
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['device', 'displayName', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSignedIn() && isEmailVerified() && isValidId(userId)
+        && (isOwner(userId) || isAdmin());
+    }
+
+    // Collection: /appConfig/{configId} (Singleton Google Play testing link config)
+    match /appConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && configId == 'androidTesting';
+      allow list: if false;
+
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(configId)
+        && configId == 'androidTesting'
+        && isValidTestingConfig(incoming())
+        && isAdmin();
+
+      allow update: if isSignedIn() && isEmailVerified() && isValidId(configId)
+        && configId == 'androidTesting'
+        && isValidTestingConfig(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['playStoreUrl', 'testingNote', 'updatedBy', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // Collection: /admins/{adminId} (Read-only RBAC role markers)
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list, create, update, delete: if false;
+    }
+  }
+}

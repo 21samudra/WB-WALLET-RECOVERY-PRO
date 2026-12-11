@@ -1,6 +1,6 @@
 # WB Wallet Recovery Pro — Web App & Netlify Site
 
-Official web application and product website for **WB Wallet Recovery Pro** (by **SAMBOI**), featuring the live browser-based BIP39 recovery suite, multi-chain balance checker, and Android Google Play test preview gallery.
+Official web application for **WB Wallet Recovery Pro** (by **SAMBOI**), with local BIP39 seed recovery, offline 12/24-word mnemonic generation, multi-chain balance checking (BTC/ETH/SOL), and Firebase-backed Google Sign-In for Android closed-testing registrations.
 
 ## Deploy to Netlify
 
@@ -11,10 +11,9 @@ This project is pre-configured for Netlify via `netlify.toml`, `public/_redirect
 - **Functions directory**: `netlify/functions`
 - **Node version**: `22`
 
-### Deploy Options
+### Important: Enable Google Sign-In on Your Netlify Domain
 
-1. **Git to Netlify**: Connect this repository in Netlify; `netlify.toml` automatically configures the build, SPA routing, and the `/api/balance` serverless function.
-2. **Netlify Drop (Drag & Drop)**: Run `npm run build` and drag the generated `dist/` folder into Netlify Drop. The balance checker automatically falls back to CORS-enabled public blockchain endpoints when deployed without serverless functions.
+After deploying to Netlify, add your Netlify hostname (for example, `your-site.netlify.app`) under **Firebase Console → Authentication → Settings → Authorized domains** so Google Sign-In popups work on your live Netlify URL.
 
 ## Local Development
 
