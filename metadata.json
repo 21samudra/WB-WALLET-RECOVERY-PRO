@@ -1,0 +1,5 @@
+{
+  "name": "WB Wallet Recovery Pro",
+  "description": "BIP39 seed phrase recovery, mnemonic generator, and multi-chain wallet balance checker for BTC, ETH, and SOL.",
+  "requestFramePermissions": []
+}

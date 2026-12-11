@@ -1,11 +1,17 @@
-# Sample Snack app
+# WB Wallet Recovery Pro (Web)
 
-Open the `App.js` file to start writing some code. You can preview the changes directly on your phone or tablet by scanning the **QR code** or use the iOS or Android emulators. When you're done, click **Save** and share the link!
+Web conversion of the WB Wallet Recovery Pro Expo app, built with React, Vite, Tailwind CSS, `@scure/bip39`, and Express.
 
-When you're ready to see everything that Expo provides (or if you want to use your own editor) you can **Download** your project and use it with [expo cli](https://docs.expo.dev/get-started/installation/#expo-cli)).
+## Features
 
-All projects created in Snack are publicly available, so you can easily share the link to this project via link, or embed it on a web page with the `<>` button.
+- **Recover (`RECOVER`)**: Find missing BIP39 seed words at positions 1–24 for 11-word or 23-word phrases, plus Turbo Fix Order permutation search (Pro) and Reset.
+- **Generate (`GENERATE`)**: Cryptographically generate 12-word or 24-word BIP39 mnemonic phrases using Web Crypto (`crypto.getRandomValues`).
+- **Checker (`CHECKER`)**: Look up live BTC, ETH, and SOL wallet balances via the built-in Express `/api/balance` proxy.
+- **Pro Upgrade Simulation & Clipboard Actions**: Unlock positions 12–24 and Turbo Fix Order via the simulated upgrade flow, copy individual or all generated/recovered phrases, and open support links.
 
-If you're having problems, you can tweet to us [@expo](https://twitter.com/expo) or ask in our [forums](https://forums.expo.dev/c/expo-dev-tools/61) or [Discord](https://chat.expo.dev/).
+## Scripts
 
-Snack is Open Source. You can find the code on the [GitHub repo](https://github.com/expo/snack).
+- `npm run dev` — Start Express + Vite dev server on port 3000
+- `npm run build` — Build production client bundle to `dist/`
+- `npm run start` — Serve production build with `node server.ts`
+- `npm run lint` — Run TypeScript type checking

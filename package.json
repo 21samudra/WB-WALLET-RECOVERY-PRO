@@ -1,23 +1,32 @@
 {
+  "name": "wb-wallet-recovery-pro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
   "license": "0BSD",
-  "main": "index.js",
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "dev": "tsx server.ts",
+    "build": "vite build",
+    "start": "node server.ts",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "expo": "~54.0.37",
-    "expo-status-bar": "~3.0.9",
-    "react": "19.1.0",
-    "react-native": "0.81.5",
-    "bip39": "3.1.0",
-    "buffer": "6.0.3",
-    "ethers": "5.7.2",
-    "expo-crypto": "~15.0.9",
-    "expo-clipboard": "~8.0.8",
-    "expo-in-app-purchases": "*"
+    "@scure/bip39": "^1.5.4",
+    "express": "^4.21.2",
+    "lucide-react": "^0.475.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
-  "private": true
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
 }
