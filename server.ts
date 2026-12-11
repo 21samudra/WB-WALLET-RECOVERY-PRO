@@ -6,7 +6,16 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT || 3000);
+function resolvePort(): number {
+  const portFlagIdx = process.argv.indexOf('--port');
+  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1]) {
+    const parsed = Number(process.argv[portFlagIdx + 1]);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return Number(process.env.PORT || 3000);
+}
+
+const PORT = resolvePort();
 const HOST = '0.0.0.0';
 
 function isValidAddressFormat(coin: string, addr: string): boolean {
@@ -153,10 +162,18 @@ async function startServer() {
     }
   });
 
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ status: 'ok' });
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        allowedHosts: true,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -169,7 +186,7 @@ async function startServer() {
   }
 
   app.listen(PORT, HOST, () => {
-    console.log(`WB Wallet Recovery Pro running on http://${HOST}:${PORT}`);
+    console.log(`Server listening on http://${HOST}:${PORT}`);
   });
 }
 

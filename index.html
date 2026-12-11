@@ -1,21 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WB Wallet Recovery Pro</title>
+    <title>WB Wallet Recovery Pro — Local BIP39 Seed Recovery & Multi-Chain Utility</title>
     <meta
       name="description"
-      content="BIP39 seed phrase recovery, mnemonic generator, and multi-chain wallet balance checker for BTC, ETH, and SOL."
+      content="High-performance cryptographic utility by SAMBOI for recovering lost or incomplete BIP39 mnemonic seed phrases locally with zero-server privacy. Supports BTC, ETH, and SOL."
     />
-    <meta property="og:title" content="WB Wallet Recovery Pro" />
+    <meta property="og:title" content="WB Wallet Recovery Pro — Local BIP39 Seed Recovery" />
     <meta
       property="og:description"
-      content="BIP39 seed phrase recovery, mnemonic generator, and multi-chain wallet balance checker for BTC, ETH, and SOL."
+      content="Recover missing or scrambled 12, 18, and 24-word BIP39 seed phrases locally on your device. Zero-server architecture, no data collected."
     />
+    <meta property="og:type" content="website" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body class="bg-[#0B0E11] text-white antialiased">
+  <body class="bg-[#0B0E11] text-[#F4F5F7] antialiased">
+    <!-- Hidden static form for Netlify Forms detection on deploy -->
+    <form name="android-testers" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="bot-field" />
+      <input type="email" name="email" />
+      <input type="text" name="device" />
+      <input type="text" name="source" />
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
